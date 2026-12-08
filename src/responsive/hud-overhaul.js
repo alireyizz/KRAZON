@@ -9,7 +9,7 @@
       glow: "rgba(255, 59, 47, 0.45)",
       screenBg: "#0B0E14",
       bezel: "cnc-silver",
-      hasSpeed: false,
+      hasSpeed: true,
     },
     sur: {
       brand: "WASP X",
@@ -95,6 +95,22 @@
   };
 
   function getTheme(bikeId, kind) {
+    if (bikeId === "ktm450") {
+      return Object.assign({}, BIKE_THEMES.varg, {
+        brand: "KTM 450 SMR",
+        sub: "SUPERMOTO",
+        accent: "#FF6B1A",
+        glow: "rgba(255,107,26,0.45)",
+      });
+    }
+    if (bikeId === "r1m") {
+      return Object.assign({}, BIKE_THEMES.rtr, {
+        brand: "APEX R1M",
+        sub: "YARIŞ TFT",
+        accent: "#38BDF8",
+        glow: "rgba(56,189,248,0.45)",
+      });
+    }
     if (kind === "blk") {
       const name = bikeId === "rogue" ? "ROGUE" : "ZOMA";
       return Object.assign({}, BIKE_THEMES.blk, {
@@ -127,8 +143,8 @@
       return `<i class="kd-rseg ${cls}" data-seg="${i}"></i>`;
     }).join("");
 
-    if (!theme.hasSpeed) {
-      // Stark Varg CNC Billet Handlebar Map Switch + Power Pod
+    if (kind === "varg") {
+      // Stark Varg / KTM 450 CNC Billet Handlebar Map Switch + Integrated Speed OLED
       return `
         <div class="kd-cluster kd-varg kd-${theme.bezel}" style="--kd-accent:${theme.accent};--kd-glow:${theme.glow};--kd-scr:${theme.screenBg}">
           <div class="kd-bolts" aria-hidden="true"><span></span><span></span></div>
@@ -154,6 +170,10 @@
             <div class="kd-oled">
               <div class="kd-glare" aria-hidden="true"></div>
               <div class="kd-pips dpips">${pips}</div>
+              <div class="kd-spd-row">
+                <span class="kd-spd spd">0</span>
+                <span class="kd-unit unit">MPH</span>
+              </div>
               <div class="kd-mode-big mode">${names[0]}</div>
               <div class="kd-rpm">${rpmSegs}</div>
               <div class="kd-pills">${pills}</div>
@@ -242,7 +262,7 @@
 
       dashEl.classList.toggle("none", !kind);
       dashEl.dataset.kind = kind || "";
-      document.body.classList.toggle("dashspd", !!kind && "varg" !== kind);
+      document.body.classList.toggle("dashspd", !!kind);
       document.body.classList.toggle("hasdash", !!kind);
       document.body.classList.toggle("dash-egg", "egg" === kind);
 

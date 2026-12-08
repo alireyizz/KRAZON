@@ -251,7 +251,7 @@ body.touchmode.hasdash #hFeed{top:calc(max(14px,env(safe-area-inset-top,0px)) + 
 .touchmode #hDash[data-kind="vtb"] .dwrap,.touchmode #hDash[data-kind="rtr"] .dwrap{width:188px}
 .touchmode #hDash[data-kind="uw"] .dwrap,.touchmode #hDash[data-kind="uwc"] .dwrap{width:220px}
 .touchmode #hDash[data-kind="thr"] .dwrap{width:112px}
-.touchmode #hDash[data-kind="varg"] .dwrap{width:96px}
+.touchmode #hDash[data-kind="varg"] .dwrap{width:154px}
 .touchmode #hDash[data-kind="egg"] .dwrap{width:64px}
 body.touchmode.hasdash.dash-egg #hFeed{top:calc(max(14px,env(safe-area-inset-top,0px)) + 250px)}
 @media (prefers-reduced-motion:reduce){#hDash .dbtn.press,#hDash.flash .dsvg,#hDash.nudge .dwrap{animation:none}}
@@ -1957,7 +1957,7 @@ body.touchmode.hasdash.dash-egg #hFeed{
 /* ============================================================
    KRAZON — BRAND-NEW MOTORSPORT COCKPIT HUD (FROM SCRATCH)
    ============================================================ */
-#hScore,#hFlow,#hWheelie,#hSpeed,#hGauge,#windchip,#alchip{display:none!important}
+#hScore,#hFlow,#hWheelie,#hSpeed,#hGauge,#windchip,#alchip,#kzSpeedPod,.kz-bl{display:none!important}
 
 #kzHud{position:absolute;inset:0;pointer-events:none;z-index:10}
 .kz-pod{
