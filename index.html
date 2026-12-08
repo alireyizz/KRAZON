@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0A0A0C">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="KRAZON — Dengeni kur, sınırlarını zorla ve kendi tarzınla sür.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>KRAZON — Akrobasi Sürüşü</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Kaushan+Script&display=swap">
+  <link rel="stylesheet" href="src/styles/main.css">
+  <link rel="stylesheet" href="src/responsive/adaptive-ui.css">
+  <link rel="stylesheet" href="src/responsive/hud-overhaul.css">
+</head>
+
+<body>
+<div id="app">
+
+  <!-- OYUN TUVALİ -->
+  <canvas id="cv" aria-label="KRAZON oyun alanı">
+    Tarayıcınız HTML5 Canvas desteklemiyor.
+  </canvas>
+
+  <!-- OYUN İÇİ GÖSTERGE PANELİ (HUD) -->
+  <div id="hud" hidden aria-label="Oyun bilgileri">
+
+    <div class="hb" id="hScore" data-hud="score">
+      <button class="hx" aria-label="Skoru gizle">×</button>
+      <div id="score">0</div>
+    </div>
+
+    <div class="hb" id="hFlow" data-hud="flow">
+      <button class="hx" aria-label="Akış göstergesini gizle">×</button>
+      <div id="mult">×1</div>
+      <div class="flowbar"><i id="flowfill"></i></div>
+      <span class="flowlbl">Akış</span>
+    </div>
+
+    <div class="hb" id="hFeed" data-hud="feed">
+      <button class="hx" aria-label="Hareket akışını gizle">×</button>
+    </div>
+
+    <div class="hb" id="hWheelie" data-hud="wheelie">
+      <button class="hx" aria-label="Tek teker mesafesini gizle">×</button>
+      <div id="wdist">0<small>ft</small></div>
+      <div id="wbest">Rekor 0 ft</div>
+    </div>
+
+    <div class="hb" id="hSpeed" data-hud="speed">
+      <button class="hx" aria-label="Hız göstergesini gizle">×</button>
+      <div id="speed">0</div>
+      <div id="speedunit">mph</div>
+    </div>
+
+    <div class="hb none" id="hDash" data-hud="dash">
+      <button class="hx" aria-label="Sürüş modu panelini gizle">×</button>
+      <div class="dwrap"></div>
+    </div>
+
+    <div class="hb" id="hGauge" data-hud="gauge">
+      <button class="hx" aria-label="Açı göstergesini gizle">×</button>
+      <canvas id="gauge" width="220" height="106"></canvas>
+    </div>
+
+    <div id="windchip" hidden></div>
+    <div id="tut" hidden></div>
+
+    <!-- BİLGİSAYAR AKROBASİ KISAYOLLARI -->
+    <div id="pcStuntGuide" aria-hidden="true">
+      <span>Kaldır - Space</span>
+      <span>Gaz - D / →</span>
+      <span>Fren - A / ←</span>
+      <span>Sele Üstü - W</span>
+      <span>Diz Kır - S</span>
+      <span>Tek El - E</span>
+      <span>Yan Oturuş - F</span>
+      <span>Çapraz - C</span>
+      <span>Değiştir - X</span>
+      <span>Ayak Gidona - V</span>
+      <span>Sörf - G</span>
+      <span>Fren Eli - Q</span>
+      <span>Eller Serbest - R</span>
+      <span>Çekiş - T</span>
+    </div>
+
+    <button id="adminModeBtn" hidden aria-label="Admin Modu" aria-pressed="false">
+      <span class="admin-btn-dot" aria-hidden="true"></span>
+      <span class="admin-btn-txt">
+        <b>ADMIN MODE</b>
+        <small class="admin-btn-sub">BAŞLAT</small>
+      </span>
+    </button>
+
+    <button id="pauseBtn" aria-label="Duraklat">
+      <i></i><i></i>
+    </button>
+
+  </div>
+
+  <!-- HUD ÖZELLEŞTİRME -->
+  <div id="hudBar" hidden>
+    <span id="hudTip">
+      Taşımak için kutuları sürükle · Boyut için dokun · Gizlemek için × tuşuna bas
+    </span>
+
+    <label class="hsz" id="hudSzWrap" hidden>
+      <b id="hudSzName">Boyut</b>
+      <input id="hudSize" type="range" min="65" max="150" step="5" value="100">
+      <output id="hudSzVal">100%</output>
+    </label>
+
+    <button class="btn small ghost" id="hudReset">Düzeni sıfırla</button>
+    <button class="btn small primary" id="hudDone">Tamam</button>
+  </div>
+
+  <!-- DOKUNMATİK KONTROLLER -->
+  <div id="touch" hidden aria-label="Dokunmatik kontroller">
+    <div id="tBrake" class="tbtn">Fren</div>
+    <div id="tPop" class="tbtn">Kaldır</div>
+    <div id="tStand" class="tbtn">Sele üstü</div>
+    <div id="tKnee" class="tbtn">Diz kır</div>
+    <div id="tOne" class="tbtn">Tek el</div>
+    <div id="tSide" class="tbtn">Yan oturuş</div>
+    <div id="tCross" class="tbtn">Çapraz</div>
+    <div id="tSwitch" class="tbtn">Değiştir</div>
+    <div id="tFob" class="tbtn">Ayak gidona</div>
+    <div id="tSurf" class="tbtn">Sörf</div>
+    <div id="tTC" class="tbtn">Çekiş</div>
+    <div id="tLH" class="tbtn">Fren eli</div>
+    <div id="tNH" class="tbtn">Eller serbest</div>
+
+    <div id="tGas" class="tbtn">
+      <div id="tGasFill"></div>
+      <span>Gaz</span>
+    </div>
+  </div>
+
+  <!-- ANA MENÜ (HARD + SPORT + MAHALLE + AKROBASİ + RED) -->
+  <section id="scrTitle" class="screen" aria-label="Ana menü">
+
+    <!-- Üst Sokak Telemetri Barı -->
+    <header class="street-topbar">
+      <div class="street-tag">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>MAHALLE SÜRÜŞÜ</span>
+        <em class="tag-div">//</em>
+        <span>SOKAK AKROBASİ SERİSİ</span>
+        <span class="tag-live">CANLI</span>
+      </div>
+
+      <div class="tstats">
+        <div class="stat-pill">
+          <span>Bakiye</span>
+          <b class="cashv" id="tCash">$0</b>
+        </div>
+        <div class="stat-pill">
+          <span>En İyi Skor</span>
+          <b id="tBestS">0</b>
+        </div>
+        <div class="stat-pill">
+          <span>En Uzun Tek Teker</span>
+          <b id="tBestW">0 ft</b>
+        </div>
+      </div>
+    </header>
+
+    <!-- Ana İçerik Izgarası -->
+    <div class="title-stage">
+
+      <!-- Sol Kahraman Alanı -->
+      <div class="title-hero">
+        <div class="hero-top-row">
+          <div class="curb-stripe" aria-hidden="true"></div>
+          <span class="hero-kicker">SERT SOKAK · LİMİTSİZ AKROBASİ</span>
+        </div>
+
+        <h1 class="logo" aria-label="KRAZON">
+          <span class="ln" data-split>KRAZON</span>
+          <span class="ln" data-split></span>
+        </h1>
+
+        <i class="slash" aria-hidden="true"></i>
+
+        <div class="setup-card">
+          <div class="setup-row">
+            <span class="setup-lbl">AKTİF MOTOR</span>
+            <b id="tBike">Wasp X</b>
+          </div>
+          <div class="setup-sep" aria-hidden="true"></div>
+          <div class="setup-row">
+            <span class="setup-lbl">SÜRÜŞ BÖLGESİ</span>
+            <b id="tSpot">Sahil Bulvarı</b>
+          </div>
+          <div class="setup-sep setup-sep-hide" aria-hidden="true"></div>
+          <div class="setup-row setup-row-hide">
+            <span class="setup-lbl">MOD</span>
+            <b>TEK TEKER · KOMBO</b>
+          </div>
+        </div>
+
+        <div class="route-box">
+          <span class="route-lbl">BÖLGE SEÇİMİ</span>
+          <div class="spots" id="spots"></div>
+        </div>
+
+        <div class="stunt-strip" aria-hidden="true">
+          <span><kbd>Space</kbd> Kaldır</span>
+          <span><kbd>D</kbd> Gaz</span>
+          <span><kbd>A</kbd> Fren</span>
+          <span><kbd>W</kbd> Sele Üstü</span>
+          <span><kbd>S</kbd> Diz Kır</span>
+          <span><kbd>G</kbd> Sörf</span>
+        </div>
+      </div>
+
+      <!-- Sağ / Alt Komuta Rıhtımı -->
+      <nav class="menu-dock" aria-label="Ana gezinme">
+        <div class="dock-header" aria-hidden="true">
+          <span class="dock-title">KOMUTA MERKEZİ // SÜRÜŞE HAZIR</span>
+          <span class="dock-bars"><i></i><i></i><i></i></span>
+        </div>
+
+        <button class="mitem go" id="bFree">
+          <div class="go-left">
+            <span class="go-kicker">SOKAK MODU · SERBEST SÜRÜŞ</span>
+            <span class="mtxt">GAZLA VE BAŞLA</span>
+            <span class="go-sub">Denge · Kombo · Maksimum Akış</span>
+          </div>
+          <div class="go-right">
+            <kbd>Enter</kbd>
+            <span class="go-arrow" aria-hidden="true">»</span>
+          </div>
+        </button>
+
+
+        <div class="menu-grid">
+          <button class="mitem card" id="bGarage">
+            <div class="card-head">
+              <span class="card-num">01</span>
+              <span class="card-badge">MODİFİYE</span>
+            </div>
+            <span class="mtxt">GARAJ</span>
+            <small>Motor, parça, boya &amp; stil</small>
+          </button>
+
+          <button class="mitem card" id="bMissions">
+            <div class="card-head">
+              <span class="card-num">02</span>
+              <span class="card-badge">ÖDÜL</span>
+            </div>
+            <span class="mtxt">GÖREVLER</span>
+            <small>Günlük hedefler &amp; nakit ödüller</small>
+          </button>
+
+          <button class="mitem card" id="bSet">
+            <div class="card-head">
+              <span class="card-num">02</span>
+              <span class="card-badge">SİSTEM</span>
+            </div>
+            <span class="mtxt">AYARLAR</span>
+            <small>Ses, birim, grafik &amp; HUD</small>
+          </button>
+
+          <button class="mitem card" id="bHelp">
+            <div class="card-head">
+              <span class="card-num">03</span>
+              <span class="card-badge">REHBER</span>
+            </div>
+            <span class="mtxt">NASIL SÜRÜLÜR</span>
+            <small>Tuşlar &amp; akrobasi rehberi</small>
+          </button>
+        </div>
+
+        <div class="dock-specs" aria-hidden="true">
+          <div class="spec-chip"><b>9</b><span>MOTOR</span></div>
+          <div class="spec-chip"><b>7</b><span>BÖLGE</span></div>
+          <div class="spec-chip"><b>10+</b><span>AKROBASİ</span></div>
+        </div>
+      </nav>
+
+    </div>
+  </section>
+
+  <!-- GARAJ -->
+  <section id="garage" hidden aria-label="Garaj">
+    <div class="ghead">
+      <div class="gname" id="gName">
+        <b id="gNameB">Wasp X</b>
+        <span id="gNameS"></span>
+      </div>
+
+      <div id="mech" hidden role="status">
+        <span id="mechTxt"></span>
+      </div>
+
+      <div class="gright">
+        <span class="cashchip" id="gCash">$0</span>
+        <button class="btn small primary" id="gRide">Sür</button>
+      </div>
+    </div>
+
+    <aside class="gpanel" aria-label="Garaj seçenekleri">
+      <div class="gtabs" role="tablist">
+        <button class="gtab" role="tab" data-tab="bikes" aria-selected="true">
+          Motorlar
+        </button>
+        <button class="gtab" role="tab" data-tab="mods" aria-selected="false">
+          Parçalar
+        </button>
+        <button class="gtab" role="tab" data-tab="paint" aria-selected="false">
+          Boya
+        </button>
+        <button class="gtab" role="tab" data-tab="rider" aria-selected="false">
+          Sürücü
+        </button>
+        <button class="gtab" role="tab" data-tab="flags" aria-selected="false">
+          Bayraklar
+        </button>
+      </div>
+
+      <div class="gbody" id="gBody"></div>
+
+      <div class="gfoot">
+        <button class="btn small" id="gDyno">🔥 Dyno Testi</button>
+        <button class="btn small" id="gRand">Rastgele boya</button>
+        <button class="btn small" id="gReset">Fabrika boyası</button>
+        <button class="btn small primary" id="gBack">Kaydet ve çık</button>
+      </div>
+    </aside>
+  </section>
+
+  <!-- AYARLAR -->
+  <section id="scrSet" class="screen panel-wrap" hidden aria-label="Ayarlar">
+    <div class="panel">
+
+      <h2>Ayarlar</h2>
+
+      <div class="setnav">
+        <button class="navitem" id="bCredits">
+          <b>Yapımcılar</b>
+          <span>Oyunu kim geliştirdi</span>
+        </button>
+      </div>
+
+      <div class="set">
+
+        <span>En iyi sürüş hayaleti</span>
+        <div class="seg" id="segGhost">
+          <button data-v="on">Göster</button>
+          <button data-v="off">Gizle</button>
+        </div>
+
+        <span>Birimler</span>
+        <div class="seg" id="segUnits">
+          <button data-v="imperial">mph ve fit</button>
+          <button data-v="metric">km/sa ve metre</button>
+        </div>
+
+        <span>Grafikler</span>
+        <div class="seg" id="segQual">
+          <button data-v="high">Yüksek</button>
+          <button data-v="low">Akıcı</button>
+        </div>
+
+        <label for="rSfx">Motor sesi</label>
+        <input id="rSfx" type="range" min="0" max="1" step="0.05">
+
+        <label for="rMus">Müzik</label>
+        <input id="rMus" type="range" min="0" max="1" step="0.05">
+
+        <span>Kamera</span>
+        <div class="seg" id="segCam">
+          <button data-v="normal">Normal</button>
+          <button data-v="back">Arkadan</button>
+        </div>
+
+        <label for="rHold">Gaz hassasiyeti</label>
+        <input id="rHold" type="range" min="0" max="100" step="5">
+
+        <span>Günün saati</span>
+        <div class="seg" id="segTod">
+          <button data-v="auto">Otomatik</button>
+          <button data-v="manual">Özel</button>
+        </div>
+
+        <label for="rTod">Saat seçimi</label>
+        <input id="rTod" type="range" min="0" max="100" step="5">
+
+        <span>Sürüş desteği</span>
+        <div class="seg" id="segAssist">
+          <button data-v="rookie">Çaylak</button>
+          <button data-v="pro">Pro</button>
+        </div>
+
+        <span>Dokunmatik kontroller</span>
+        <div class="seg" id="segTouchMode">
+          <button data-v="tap">Dokun</button>
+          <button data-v="hold">Basılı tut</button>
+        </div>
+
+        <span>Çevrimiçi isimler</span>
+        <div class="seg" id="segFakeOnline">
+          <button data-v="off">Gizle</button>
+          <button data-v="on">Göster</button>
+        </div>
+
+        <span class="touch-only">Kontrol düzeni</span>
+        <div class="seg touch-only" id="segTouchLayout">
+          <button data-v="left">Sol el</button>
+          <button data-v="right">Sağ el</button>
+        </div>
+
+        <span>HUD düzeni</span>
+        <div class="setact">
+          <button class="btn small" id="bHud">HUD özelleştir</button>
+        </div>
+
+        <span>Admin Modu</span>
+        <div class="setact">
+          <button class="btn small" id="bAdminMode">Admin Modu: Kapalı</button>
+        </div>
+
+      </div>
+
+      <div class="row">
+        <button class="btn primary" data-back>Tamam</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ADMIN MODU ŞİFRE MODALI -->
+  <section id="adminPassModal" class="screen panel-wrap" hidden aria-label="Admin modu şifre girişi">
+    <div class="panel admin-pass-panel">
+      <h2>Admin Modu</h2>
+      <p>Admin modunu açmak için şifreyi girin.</p>
+      <input id="adminPassInput" class="admin-pass-input" type="password" inputmode="numeric" maxlength="10" placeholder="Şifre" autocomplete="off">
+      <p id="adminPassErr" class="admin-pass-err" hidden></p>
+      <div class="row">
+        <button class="btn primary" id="adminPassOk">Onayla</button>
+        <button class="btn ghost" id="adminPassCancel">İptal</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- YAPIMCILAR -->
+  <section id="scrCredits" class="screen panel-wrap" hidden aria-label="Yapımcılar">
+    <div class="panel">
+
+      <h2>Yapımcılar</h2>
+
+      <div class="credits">
+        <p class="crrole">Yapımcı ve Sahibi</p>
+        <p class="crname">Ali Valiyev tarafından geliştirildi ve sahiplenildi</p>
+        <p class="crsub">TikTok · @valiyev.19</p>
+      </div>
+
+      <div class="row">
+        <button class="btn" id="bCreditsBack">Geri</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- NASIL SÜRÜLÜR -->
+  <section id="scrHelp" class="screen panel-wrap" hidden aria-label="Nasıl sürülür">
+    <div class="panel">
+
+      <h2>Nasıl sürülür</h2>
+
+      <p>
+        Tek teker (wheelie), gaz ve yerçekimi arasındaki dengedir. Gaz önü kaldırır,
+        gazı bırakmak düşürür. Üstteki açı göstergesini takip et: ibreyi beyaz bölgede tut.
+      </p>
+
+      <div class="keys">
+        <span><kbd>D</kbd> <kbd>→</kbd></span>
+        <span>Gaz. Tork anlıktır, kısa dokunuşlarla ver.</span>
+
+        <span><kbd>A</kbd> <kbd>←</kbd></span>
+        <span>Fren. Tek tekerdeyken arka frendir ve önü indirir.</span>
+
+        <span><kbd>Space</kbd></span>
+        <span>Kaldır (Pop). İki teker yerdeyken önü yukarı çekmek için kullan.</span>
+
+        <span><kbd>W</kbd></span>
+        <span>Sele üstü. Tek tekerde seleye çık.</span>
+
+        <span><kbd>S</kbd></span>
+        <span>Diz kır. Tek tekerde dizini sele üstüne koy.</span>
+
+        <span><kbd>Q</kbd></span>
+        <span>Tek el. Tek tekerde bir elini bırak.</span>
+
+        <span><kbd>E</kbd></span>
+        <span>Yan oturuş.</span>
+
+        <span><kbd>C</kbd></span>
+        <span>Çapraz.</span>
+
+        <span><kbd>X</kbd></span>
+        <span>Değiştir.</span>
+
+        <span><kbd>V</kbd></span>
+        <span>Ayak gidona.</span>
+
+        <span><kbd>G</kbd></span>
+        <span>Sörf (Bike surf).</span>
+
+        <span><kbd>F</kbd></span>
+        <span>Fren eli (sol el fren).</span>
+
+        <span><kbd>R</kbd></span>
+        <span>Yeniden başlat.</span>
+
+        <span><kbd>Esc</kbd></span>
+        <span>Duraklat.</span>
+      </div>
+
+      <p class="tip">
+        İpucu: Tek tekerde arka freni hafifçe yoklamak, düşmeden denge noktasını bulmanı sağlar.
+      </p>
+
+      <div class="row">
+        <button class="btn primary" data-back>Anladım</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DURAKLATMA MENÜSÜ -->
+  <section id="scrPause" class="screen panel-wrap" hidden aria-label="Duraklatma menüsü">
+    <div class="panel">
+
+      <h2>Duraklatıldı</h2>
+
+      <div class="col">
+        <button class="btn primary" id="bResume">Sürüşe devam et</button>
+        <button class="btn" id="bRestart">Tekrar sür</button>
+        <button class="btn" id="bRideOut">Grup sürüşüne katıl</button>
+        <button class="btn" id="bPSet">Ayarlar</button>
+        <button class="btn ghost" id="bQuit">Ana menü</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SÜRÜŞ SONU -->
+  <section id="scrEnd" class="screen panel-wrap" hidden aria-label="Sürüş sonuçları">
+    <div class="panel">
+
+      <div class="endtop">
+        <h2 id="endTitle">Ters döndün</h2>
+        <div class="endright">
+          <span class="bigstat" id="endStat">0</span>
+          <span class="stamp" id="endStamp" hidden>Yeni rekor</span>
+          <span class="earn" id="endCash">+$0</span>
+        </div>
+      </div>
+
+      <p id="endSub"></p>
+
+      <canvas id="endGraph" width="560" height="190" aria-label="Tek teker açı grafiği"></canvas>
+
+      <p class="tip" id="endTip"></p>
+
+      <div class="row">
+        <button class="btn primary" id="bAgain">Tekrar sür</button>
+        <button class="btn" id="bEndGarage">Garaj</button>
+        <button class="btn ghost" id="bMenu">Ana menü</button>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<!-- GEÇİŞ / EKRAN DÖNDÜRME UYARISI -->
+<div id="wipe" aria-hidden="true">
+  <i></i><i></i><i></i>
+</div>
+
+<div id="rotate" role="status">
+  <i></i>
+  <span>Cihazınızı yatay konuma çevirin</span>
+</div>
+
+<!-- OYUN BETİKLERİ -->
+<script data-sg src="src/anticheat/stunt-guard.js"></script>
+<script data-sg src="src/bikes/bikes-registry.js"></script>
+  <script data-sg src="src/bikes/lbx.js"></script>
+  <script data-sg src="src/bikes/tal.js"></script>
+  <script data-sg src="src/bikes/ub.js"></script>
+  <script data-sg src="src/bikes/varg.js"></script>
+  <script data-sg src="src/bikes/tut.js"></script>
+  <script data-sg src="src/bikes/eride.js"></script>
+  <script data-sg src="src/bikes/etm.js"></script>
+  <script data-sg src="src/bikes/zoma.js"></script>
+  <script data-sg src="src/bikes/rogue.js"></script>
+  <script data-sg src="src/bikes/ktm450.js"></script>
+  <script data-sg src="src/bikes/r1m.js"></script>
+  <script data-sg src="src/entities/bike-catalog.js"></script>
+<script data-sg src="src/save/game-save.js"></script>
+<script data-sg src="src/ui/save-storage.js"></script>
+<script data-sg src="src/ui/input-handler.js"></script>
+<script data-sg src="src/core/bike-physics.js"></script>
+<script data-sg src="src/entities/npc-and-ghost.js"></script>
+<script data-sg src="src/world/stage-environments.js"></script>
+<script data-sg src="src/world/bike-renderer.js"></script>
+<script data-sg src="src/entities/rider-renderer.js"></script>
+<script data-sg src="src/world/audio-engine.js"></script>
+<script data-sg src="src/ui/menus-and-garage.js"></script>
+<script data-sg src="src/core/game-loop.js"></script>
+<script data-sg src="src/responsive/adaptive-viewport.js"></script>
+<script data-sg src="src/responsive/hud-overhaul.js"></script>
+<script data-sg src="src/responsive/rider-enhancements.js"></script>
+<script data-sg src="src/world/stunt-overhaul.js"></script>
+  <script data-sg src="src/world/flags.js"></script>
+  <script data-sg src="src/world/sport-hud.js"></script>
+  <script data-sg src="src/world/missions.js"></script>
+  <script data-sg src="src/world/vfx-sfx-overhaul.js"></script>
+  <script data-sg src="src/world/admin-mode.js"></script>
+<script data-sg src="src/maps/maps-registry.js"></script>
+<script data-sg src="src/maps/beach.js"></script>
+<script data-sg src="src/maps/downtown.js"></script>
+<script data-sg src="src/maps/highway.js"></script>
+<script data-sg src="src/maps/docks.js"></script>
+<script data-sg src="src/maps/underpass.js"></script>
+<script data-sg src="src/maps/doku.js"></script>
+<script data-sg src="src/maps/sunset.js"></script>
+<script data-sg src="src/optimization/memory-pool.js"></script>
+<script data-sg src="src/optimization/render-cache.js"></script>
+<script data-sg src="src/optimization/frame-scheduler.js"></script>
+<script data-sg src="src/optimization/opt-bootstrap.js"></script>
+
+</body>
+</html>
