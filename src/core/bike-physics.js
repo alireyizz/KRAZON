@@ -63,7 +63,7 @@ const Z={stage:R.beach,features:[],genX:0,rng:h(7),wind:0,windTarget:0,gust:{pha
   }
 
   const A=!Hs.autopilot&&"play"===Hs.state&&_.side();
-  et.calmT=0,et.hang=et.calmT>5?i(et.hang,1,1/.9,t):i(et.hang,0,1/.18,t);
+  const calmPose=!et.air&&!et.crashed&&et.v>3&&et.th>.25&&et.th<.95&&Math.abs(et.om)<.55&&et.stand<.2&&et.knee<.2;et.calmT=calmPose?Math.min(8,et.calmT+t):Math.max(0,et.calmT-2*t),et.hang=et.calmT>5?i(et.hang,1,1/.9,t):i(et.hang,0,1/.18,t);
   const E=et.standOn;
   if(et.lastWantKnee&&!u&&et.knee>.5&&(et.kneeOffT=0),et.lastWantKnee=u,et.kneeOffT=(null==et.kneeOffT?9:et.kneeOffT)+t,!(et.k2s>0)&&!(et.s2k>0)&&k&&!et.standOn&&et.knee>.3&&et.th>.2&&et.v>1&&(et.k2s=.001,et.swFrom=et.knee),et.k2s>0&&(!k||et.th<.12||et.v<1?et.k2s=0:(et.k2s=Math.min(1,et.k2s+t/.9),et.knee=1-et.k2s,et.stand=et.k2s,et.k2s>=1&&(et.k2s=0,et.knee=0,et.stand=1,et.standOn=!0))),!k||et.th<.12||et.v<1||(et.fob||0)>.02||(et.bsurf||0)>.02?et.standOn=!1:!(et.th>.3&&et.hang<.15)||et.s2k>0||et.k2s>0||et.xs||(et.side||0)>.5||(et.cross||0)>.5||(et.standOn=!0),E&&!et.standOn&&(et.standOffT=0),et.standOffT=(null==et.standOffT?9:et.standOffT)+t,!(et.s2k>0)&&!(et.k2s>0)&&u&&!k&&!et.standOn&&et.stand>.3&&et.th>.15&&et.v>1&&(et.s2k=.001,et.swFrom=et.stand),et.s2k>0&&(!u||et.th<.1||et.v<1?et.s2k=0:(et.s2k=Math.min(1,et.s2k+t/.8),et.stand=1-et.s2k,et.knee=et.s2k,et.s2k>=1&&(et.s2k=0,et.stand=0,et.knee=1))),et.xs||et.s2k>0||et.k2s>0||!(et.th>.2)||!(et.v>1)||((et.side||0)>.6&&(k||u)&&!A?et.xs={a:"side",b:k?"stand":"knee",u:0}:(et.stand>.6||et.knee>.6)&&A&&!k&&!u&&(et.xs={a:et.stand>.6?"stand":"knee",b:"side",u:0})),et.xs){
     const e=et.xs,o=(t,e)=>{"side"===t?et.side=e:"stand"===t?et.stand=e:et.knee=e};
