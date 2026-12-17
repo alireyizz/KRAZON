@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const ctx = window.Lt;
+  const ctx = typeof Lt !== "undefined" ? Lt : null;
   if (!ctx) return;
 
   // Model-specific finishing pass. The original bike renderer remains responsible
