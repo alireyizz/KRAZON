@@ -85,6 +85,44 @@
           line([point(.38,2.45),point(.5,2.62),point(.68,2.38)], "rgba(255,255,255,.5)", .007);
         }
       }
+      // Distinct factory graphics and component accents for every registered model.
+      if (id === "lbx") {
+        poly([point(.43,1.9),point(.51,2.18),point(.69,2.04),point(.72,1.72)], "#E7E9EC", "rgba(10,12,16,.5)", .003);
+        line([point(.47,1.82),point(.64,1.7),point(.75,1.78)], "#F4F5F6", .009);
+        line([point(.4,1.1),point(.52,.98),point(.66,1.02)], "#E11D2A", .01);
+      } else if (id === "tal") {
+        poly([point(.45,2.05),point(.54,2.34),point(.71,2.18),point(.74,1.76)], "#171B22", "rgba(255,255,255,.22)", .004);
+        line([point(.49,2.08),point(.63,2.16),point(.72,1.98)], "#E9EDF2", .012);
+        line([point(.42,1.2),point(.56,1.08),point(.7,1.14)], "#B7C0CB", .005);
+      } else if (id === "ub") {
+        poly([point(.4,2.2),point(.48,2.58),point(.69,2.4),point(.75,1.9)], "#F1F1ED", "#17191D", .005);
+        line([point(.44,2.34),point(.61,2.22),point(.71,2.28)], "#242831", .012);
+        line([point(.48,1.04),point(.62,.92),point(.77,1.02)], "#D7DCE3", .008);
+      } else if (id === "varg") {
+        poly([point(.4,2.52),point(.49,2.86),point(.64,2.68),point(.71,2.35)], "#F0F1F2", "#15181E", .005);
+        line([point(.45,2.55),point(.57,2.47),point(.67,2.53)], "#171A20", .014);
+        line([point(.46,1.1),point(.6,.94),point(.76,1.06)], "#E4E8EE", .008);
+      } else if (id === "eride") {
+        poly([point(.43,2.12),point(.53,2.42),point(.72,2.25),point(.76,1.8)], "#202630", "rgba(255,255,255,.22)", .004);
+        line([point(.47,2.18),point(.62,2.08),point(.73,2.13)], accent, .014);
+        line([point(.46,1.16),point(.59,1.02),point(.75,1.1)], "#C7CED8", .006);
+      } else if (id === "etm") {
+        poly([point(.42,2.18),point(.5,2.45),point(.68,2.32),point(.73,1.88)], "#F2F1ED", "#15181E", .004);
+        line([point(.46,2.28),point(.58,2.2),point(.69,2.26)], "#191D24", .013);
+        line([point(.42,1.15),point(.54,1.02),point(.69,1.08)], "#F4F4F1", .006);
+      } else if (id === "zoma") {
+        poly([point(.4,2.12),point(.5,2.4),point(.7,2.2),point(.74,1.82)], "#E6E7E5", "#15181E", .005);
+        line([point(.44,2.2),point(.57,2.12),point(.7,2.18)], "#242A32", .012);
+        line([point(.42,1.12),point(.57,1.01),point(.72,1.08)], "#F4F5F6", .007);
+      } else if (id === "rogue") {
+        poly([point(.42,2.06),point(.51,2.34),point(.68,2.18),point(.73,1.78)], "#E5C73C", "#191B20", .005);
+        line([point(.44,2.16),point(.59,2.06),point(.7,2.12)], "#242830", .012);
+        line([point(.4,1.02),point(.55,.88),point(.72,1.02)], "#D5B93D", .012);
+      } else if (id === "tut") {
+        poly([point(.44,2.02),point(.52,2.26),point(.68,2.12),point(.72,1.76)], "#F0F1F2", "#16191F", .004);
+        line([point(.46,2.08),point(.59,2.0),point(.69,2.06)], "#191D24", .011);
+        circle(point(.57,1.45), .018, "#D4D9E0", "#252A31");
+      }
       // Model-independent machined details: pivot bolts and cable guide.
       for (const p of [point(.43,1.05),point(.7,1.08)]) circle(p, Math.max(.006,rr*.045), "#252A31", "#AEB6C0");
       line([point(.47,.96),point(.58,.91),point(.68,.98)], "rgba(255,255,255,.22)", .003);
